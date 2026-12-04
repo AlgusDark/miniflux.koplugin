@@ -67,6 +67,13 @@ function EntryPaths.deleteLocalEntry(entry_id)
     local Notification = require('shared/widgets/notification')
     local FFIUtil = require('ffi/util')
 
+    -- Close the reader before deleting: ReaderUI:onClose() flushes the document
+    -- settings into the entry.sdr sidecar inside the entry directory, which would
+    -- recreate the directory if we closed the reader after purging it.
+    if ReaderUI.instance then
+        ReaderUI.instance:onClose()
+    end
+
     local entry_dir = EntryPaths.getEntryDirectory(entry_id)
     local ok = FFIUtil.purgeDir(entry_dir)
 
